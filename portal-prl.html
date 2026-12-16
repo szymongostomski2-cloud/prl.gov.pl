@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gov.prl - Portal Obywatela PRL</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== WYGLĄD ===== */
+:root{--niebieski:#0052a5;--czerwony:#d4213d;--tekst:#1b1b1b;--szary:#f2f2f2;--linia:#e0e0e0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Open Sans",Arial,sans-serif;color:var(--tekst);background:#fff;line-height:1.55;font-size:15px}
+.szer{max-width:1180px;margin:0 auto;padding:0 16px}
+a{color:inherit;text-decoration:none}
+a:hover h4,.linki a:hover{color:var(--niebieski);text-decoration:underline}
+.gora{background:var(--szary);font-size:12px;border-bottom:1px solid var(--linia)}
+.gora .szer,header .szer{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.gora .szer{padding-top:6px;padding-bottom:6px;justify-content:space-between}
+header{border-bottom:1px solid var(--linia);box-shadow:0 2px 8px #0000000d}
+header .szer{padding-top:16px;padding-bottom:16px}
+.logo{display:flex;align-items:center;gap:12px}
+.logo b{font-size:24px}.logo b span{color:var(--czerwony)}
+.flaga{width:36px;height:24px;border:1px solid #ccc;background:linear-gradient(#fff 50%,var(--czerwony) 50%)}
+.logo img{height:44px}
+.logo small{border-left:1px solid #bbb;padding-left:12px;max-width:170px;line-height:1.3}
+nav{display:flex;gap:24px;font-weight:600;margin-left:24px}
+.szukaj{margin-left:auto;display:flex}
+.szukaj input{border:1px solid #999;border-radius:4px;padding:9px 12px;font:inherit;width:240px}
+h2{font-size:26px;margin:40px 0 18px}
+.baner{background:linear-gradient(110deg,#8f0f22,var(--czerwony));color:#fff;padding:48px 0}
+.baner h1{font-size:32px;max-width:620px;line-height:1.25}
+.baner p{margin:12px 0 22px;max-width:560px}
+.przycisk{display:inline-block;background:#fff;color:#8f0f22;font-weight:700;padding:11px 22px;border-radius:4px}
+.kafle{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.kafel{border:1px solid var(--linia);border-radius:6px;padding:20px;display:flex;gap:14px;transition:.15s}
+.kafel:hover{box-shadow:0 6px 18px #0000001a;border-color:var(--niebieski)}
+.ikona{width:48px;height:48px;flex:none;object-fit:contain}
+.puste{border:2px dashed #aaa;border-radius:6px;display:grid;place-items:center;font-size:10px;color:#777}
+.kafel h4{font-size:16px}.kafel p{font-size:13px;color:#555}
+.news{display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.foto{aspect-ratio:16/9;border-radius:6px;background:#ddd center/cover;display:grid;place-items:center;font-size:13px;color:#777;margin-bottom:10px}
+.data{font-size:12px;color:#666}
+.linki{columns:3 260px;column-gap:40px}
+.linki a{display:block;padding:10px 0;border-bottom:1px solid var(--linia);break-inside:avoid}
+.okruchy{font-size:13px;margin-top:20px;color:#555}
+.artykul{max-width:760px;min-height:45vh}
+.artykul p{margin-bottom:14px}
+header .menu2{gap:6px 22px;padding-top:0;font-size:14px}
+.menu2 a:hover{color:var(--niebieski);text-decoration:underline}
+.pelny{display:inline-block;background:var(--niebieski);color:#fff;padding:10px 20px;border-radius:4px;font-weight:600}
+footer{margin-top:56px;background:#262626;color:#ddd;padding:32px 0;font-size:13px}
+footer .szer{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+footer h5{font-size:14px;color:#fff;margin-bottom:8px}
+@media(max-width:760px){nav{margin-left:0;width:100%}.szukaj{margin-left:0;width:100%}.szukaj input{width:100%}.baner h1{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="gora"><div class="szer"><span>Oficjalny portal Polskiej Rzeczypospolitej Ludowej</span><span id="dzis"></span></div></div>
+<header><div class="szer">
+  <a class="logo" href="#"><span id="godlo"><div class="flaga"></div></span><b>gov<span>.prl</span></b><small id="nazwa"></small></a>
+  <nav><a href="#uslugi">Usługi dla obywatela</a><a href="#aktualnosci">Aktualności</a><a href="#urzedy">Urzędy</a></nav>
+  <div class="szukaj"><input id="szukaj" type="search" placeholder="Szukaj usług i informacji" aria-label="Szukaj"></div>
+</div><div class="szer menu2" id="menu2"></div></header>
+<main id="tresc"></main>
+<footer><div class="szer" id="stopka"></div></footer>
+
+<script>
+/* =====================================================
+   EDYTUJ TYLKO TĘ CZĘŚĆ
+   ikona i foto = nazwa pliku, np. ikona:"dom.png", foto:"port.jpg"
+   (puste "" = widać miejsce do uzupełnienia)
+   tresc = tekst podstrony, każdy akapit w cudzysłowie
+   ===================================================== */
+const STRONA = {
+  nazwa: "Serwis Polskiej Rzeczypospolitej Ludowej",
+  obrazekGodla: "",   // np. "godlo.png"
+  baner: { tytul: "Plan pięcioletni 2026-2030", opis: "Budujemy Polskę Ludową. Sprawdź, jak Twój zakład pracy przyczynia się do realizacji planu.", przycisk: "Czytaj więcej", cel: "aktualnosci-0" },
+
+  // NOWA PODSTRONA = skopiuj linijkę poniżej, pojawi się w menu i stopce
+  strony: [
+    { tytul:"Konstytucja", link:"https://eli.gov.pl/eli/DU/1976/36/ogl/pol/pdf", tresc:["Konstytucja Polskiej Rzeczypospolitej Ludowej została uchwalona 22 lipca 1952 r. i znacząco znowelizowana w lutym 1976 r.","Art. 1: Polska Rzeczpospolita Ludowa jest państwem socjalistycznym.","Nowelizacja z 1976 r. zapisała też, że przewodnią siłą polityczną społeczeństwa w budowie socjalizmu jest Polska Zjednoczona Partia Robotnicza.","Tekst jednolity z 1976 r. otworzysz poniższym linkiem."] },
+    { tytul:"Sejm PRL", tresc:["Według konstytucji najwyższy organ władzy państwowej. Liczy 460 posłów.","W 2027 r. obrady można oglądać na żywo w Telewizji Polskiej."] },
+    { tytul:"Rada Państwa", tresc:["Kolegialny organ pełniący funkcje głowy państwa.","W 2027 r. przewodniczącym jest tow. Szymon Gostomski."] },
+    { tytul:"Rada Ministrów", tresc:["Rząd PRL. W 2027 r. prezesem Rady Ministrów jest tow. Anna Wzorowa."] },
+    { tytul:"PZPR", tresc:["Polska Zjednoczona Partia Robotnicza rządzi od 2027 r.","Siedziba Komitetu Centralnego znajduje się w Nowych Tokarach."] },
+    { tytul:"Symbole państwowe", tresc:["Godło: biały orzeł bez korony na czerwonym polu.","Barwy: biała i czerwona.","Hymn: Mazurek Dąbrowskiego."] },
+    { tytul:"O państwie", tresc:["Polska Rzeczpospolita Ludowa - państwo ze stolicą w Warszawie.","Waluta: złoty."] },
+    { tytul:"Plan pięcioletni", tresc:["Plan na lata 2026-2030 obejmuje sieć 5G, samochody elektryczne i budownictwo mieszkaniowe."] },
+    { tytul:"Obwieszczenia", tresc:["Obywatele! Tu wpisz treść obwieszczenia.","Zebranie lokatorów odbędzie się w świetlicy o godzinie 18:00."] },
+    { tytul:"Praca", tresc:["Zakłady poszukują: programistów, elektryków, operatorów dronów i spawaczy.","Zgłoszenia przyjmują wydziały zatrudnienia i portal."] },
+    { tytul:"Kultura", tresc:["W kinach: Człowiek ze światłowodu.","W telewizji: nowy serial 40-latek 2.0."] },
+    { tytul:"Sport", tresc:["Reprezentacja PRL rozpoczyna przygotowania do igrzysk w Los Angeles w 2028 r."] },
+    { tytul:"Turystyka", tresc:["Polecamy: Zakopane, Sopot, Mazury i Bieszczady.","O wczasy pytaj w radzie zakładowej."] },
+    { tytul:"Kontakt", tresc:["Biuro obsługi obywatela czynne od 8:00 do 15:00.","Skargi i wnioski przyjmujemy w środy."] },
+    { tytul:"Deklaracja dostępności", tresc:["Dokładamy starań, aby portal był dostępny dla wszystkich obywateli."] },
+    { tytul:"Polityka prywatności", tresc:["Ten portal nie używa plików cookie."] },
+  ],
+  uslugi: [
+    { ikona:"", tytul:"Przydział mieszkania", opis:"Wniosek do spółdzielni mieszkaniowej", tresc:["Aby ubiegać się o mieszkanie, należy posiadać książeczkę mieszkaniową.","Wymagane: wniosek, zaświadczenie z zakładu pracy, dowód osobisty."] },
+    { ikona:"", tytul:"Talon na samochód", opis:"Elektryczny Maluch i Syrena E", tresc:["Talony rozdzielane są za pośrednictwem zakładów pracy.","Pierwszeństwo mają przodownicy pracy."] },
+    { ikona:"", tytul:"Paszport", opis:"Wyjazdy zagraniczne", tresc:["Wniosek składa się w komendzie Milicji Obywatelskiej.","Uzasadnienie wyjazdu jest obowiązkowe. Po powrocie paszport należy zwrócić."] },
+    { ikona:"", tytul:"Światłowód", opis:"Zapisy na przyłączenie internetu", tresc:["Zgłoszenia przyjmuje urząd pocztowo-telekomunikacyjny."] },
+    { ikona:"", tytul:"Wczasy pracownicze", opis:"Fundusz Wczasów Pracowniczych", tresc:["O skierowanie należy pytać w radzie zakładowej."] },
+    { ikona:"", tytul:"Dowód osobisty", opis:"Wydanie i wymiana", tresc:["Potrzebne są dwie fotografie i dotychczasowy dokument."] },
+    { ikona:"", tytul:"Abonament RTV", opis:"Telewizory i telefony", tresc:["Odbiornik należy zarejestrować na poczcie."] },
+  ],
+  aktualnosci: [
+    { foto:"https://cdn.pixabay.com/photo/2015/05/31/15/00/flag-792067_960_720.jpg", data:"7 stycznia 2027", tytul:"Polska Republika Ludowa oficjalnie założona!.", tresc:["Z dniem 7 stycznia 2027 roku oficjalnie proklamowano Polską Republikę Ludową. Rozpoczynamy nowy etap funkcjonowania państwa, oparty na rozwoju administracji, jedności obywateli i budowie silnych instytucji publicznych."] },
+  ],
+  urzedy: ["Urząd Rady Ministrów","Ministerstwo Spraw Wewnętrznych","Ministerstwo Spraw Zagranicznych","Ministerstwo Obrony Narodowej","Ministerstwo Finansów","Ministerstwo Oświaty i Wychowania","Ministerstwo Zdrowia i Opieki Społecznej","Ministerstwo Komunikacji","Ministerstwo Rolnictwa","Ministerstwo Kultury i Sztuki","Ministerstwo Handlu Wewnętrznego i Usług","Główny Urząd Statystyczny"]
+    .map(n => ({ tytul:n, tresc:["Tu wpisz informacje o urzędzie: zadania, adres, godziny przyjęć."] })),
+};
+
+/* ===== KOD STRONY - nie trzeba ruszać ===== */
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"]/g, z => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[z]));
+const TYTULY = { uslugi:"Usługi dla obywatela", aktualnosci:"Aktualności", urzedy:"Urzędy i ministerstwa", strony:"Informacje" };
+
+const szablon = {
+  uslugi: (p,i) => `<a class="kafel" href="#uslugi-${i}">${p.ikona ? `<img class="ikona" src="${esc(p.ikona)}" alt="">` : `<span class="ikona puste">ikona</span>`}<div><h4>${esc(p.tytul)}</h4><p>${esc(p.opis)}</p></div></a>`,
+  aktualnosci: (p,i) => `<a href="#aktualnosci-${i}"><div class="foto" style="${p.foto ? `background-image:url('${esc(p.foto)}')` : ""}">${p.foto ? "" : "miejsce na zdjęcie"}</div><div class="data">${esc(p.data)}</div><h4>${esc(p.tytul)}</h4><p>${esc(p.opis)}</p></a>`,
+  strony: (p,i) => `<a href="#strony-${i}">${esc(p.tytul)}</a>`,
+  urzedy: (p,i) => `<a href="#urzedy-${i}">${esc(p.tytul)}</a>`,
+};
+const klasa = { uslugi:"kafle", aktualnosci:"news", urzedy:"linki", strony:"linki" };
+
+function rysuj() {
+  const fraza = $("szukaj").value.trim().toLowerCase();
+  const [dzial, nr] = location.hash.slice(1).split("-");
+  const p = !fraza && nr !== undefined && STRONA[dzial]?.[nr];
+  if (p) {
+    $("tresc").innerHTML = `<div class="szer artykul"><div class="okruchy"><a href="#">Strona główna</a> › <a href="#${dzial}">${TYTULY[dzial]}</a> › ${esc(p.tytul)}</div><h2>${esc(p.tytul)}</h2>${p.data ? `<p class="data">${esc(p.data)}</p>` : ""}${p.tresc.map(a => `<p>${esc(a)}</p>`).join("")}${p.link ? `<p><a class="pelny" href="${esc(p.link)}" target="_blank" rel="noopener">Otwórz pełny tekst (PDF) ↗</a></p>` : ""}</div>`;
+    scrollTo(0,0);
+    return;
+  }
+  const b = STRONA.baner;
+  let html = fraza ? "" : `<div class="baner"><div class="szer"><h1>${esc(b.tytul)}</h1><p>${esc(b.opis)}</p><a class="przycisk" href="#${esc(b.cel)}">${esc(b.przycisk)}</a></div></div>`;
+  let razem = 0;
+  for (const d in TYTULY) {
+    if (d === "strony" && !fraza && dzial !== "strony") continue;
+    const karty = STRONA[d].map((x,i) => (x.tytul + " " + (x.opis || "")).toLowerCase().includes(fraza) ? szablon[d](x,i) : "").filter(Boolean);
+    razem += karty.length;
+    if (karty.length) html += `<section class="szer" id="${d}"><h2>${TYTULY[d]}</h2><div class="${klasa[d]}">${karty.join("")}</div></section>`;
+  }
+  $("tresc").innerHTML = html + (razem ? "" : `<p class="szer okruchy">Brak wyników.</p>`);
+  if (!fraza && dzial && nr === undefined) $(dzial)?.scrollIntoView();
+}
+
+$("nazwa").textContent = STRONA.nazwa;
+if (STRONA.obrazekGodla) $("godlo").innerHTML = `<img src="${esc(STRONA.obrazekGodla)}" alt="Godło">`;
+$("dzis").textContent = "Trybuna obywatela • " + "7 stycznia 2027";
+$("stopka").innerHTML = `<div><h5>gov.prl</h5>Portal Polskiej Rzeczypospolitej Ludowej</div><div><h5>Informacje</h5>${STRONA.strony.map((p,i) => `<a href="#strony-${i}">${esc(p.tytul)}</a>`).join("<br>")}<br><a href="#strony">Mapa serwisu</a></div><div><h5>Kontakt</h5>Biuro obsługi obywatela<br>Czynne od 17:00 do 18:00</div>`;
+$("menu2").innerHTML = STRONA.strony.slice(0,8).map((p,i) => `<a href="#strony-${i}">${esc(p.tytul)}</a>`).join("");
+$("szukaj").addEventListener("input", rysuj);
+addEventListener("hashchange", () => { $("szukaj").value = ""; rysuj(); });
+rysuj();
+</script>
+</body>
+</html>
